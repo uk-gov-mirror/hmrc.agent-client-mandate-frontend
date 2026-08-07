@@ -60,12 +60,10 @@ class RemoveClientControllerSpec extends PlaySpec with MockitoSugar with BeforeA
     val controller = new RemoveClientController(
       stubbedMessagesControllerComponents,
       mockAgentClientMandateService,
-      implicitly,
-      mockAppConfig,
       mockAuthConnector,
       injectedViewInstanceRemoveClient,
       injectedViewInstanceRemoveClientConfirmation
-    )
+    )(using global, mockAppConfig)
 
     def viewWithAuthorisedAgent(test: Future[Result] => Any): Unit = {
       val userId = s"user-${UUID.randomUUID}"

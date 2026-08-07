@@ -82,7 +82,7 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
   val ackRef = "acknowledgementRef"
 
   val userId = s"user-${UUID.randomUUID}"
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   val mandateNew: Mandate = Mandate(id = mandateId, createdBy = User("credId", "agentName", Some("agentCode")), None, None,
     agentParty = Party("JARN123456", "agency name", PartyType.Organisation, ContactDetails("agent@agent.com", None)),
@@ -116,7 +116,7 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
     "not create a mandate" when {
 
       "no agent email is found in the keystore" in new Setup {
-        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(None))
 
         val response: Future[String] = service.createMandate(serviceName, testAgentAuthRetrievals)
@@ -126,9 +126,9 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
 
       "no client display name is found in the keystore" in new Setup {
         val cachedEmail: AgentEmail = AgentEmail("aa@aa.com")
-        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(Some(cachedEmail)))
-        when(mockDataCacheService.fetchAndGetFormData[ClientDisplayName](ArgumentMatchers.eq(service.clientDisplayNameFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[ClientDisplayName](ArgumentMatchers.eq(service.clientDisplayNameFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(None))
 
         val response: Future[String] = service.createMandate(serviceName, testAgentAuthRetrievals)
@@ -140,11 +140,11 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         val cachedEmail: AgentEmail = AgentEmail("aa@aa.com")
         val displayName: ClientDisplayName = ClientDisplayName("client display name")
 
-        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(Some(cachedEmail)))
-        when(mockDataCacheService.fetchAndGetFormData[ClientDisplayName](ArgumentMatchers.eq(service.clientDisplayNameFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[ClientDisplayName](ArgumentMatchers.eq(service.clientDisplayNameFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(Some(displayName)))
-        when(mockAgentClientMandateConnector.createMandate(any(), any())(any(), any())) thenReturn Future.successful(HttpResponse(SERVICE_UNAVAILABLE, ""))
+        when(mockAgentClientMandateConnector.createMandate(any(), any())(using any(), any())) thenReturn Future.successful(HttpResponse(SERVICE_UNAVAILABLE, ""))
 
         val response: Future[String] = service.createMandate(serviceName, testAgentAuthRetrievals)
         val thrown: RuntimeException = the[RuntimeException] thrownBy await(response)
@@ -159,14 +159,14 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         val displayName: ClientDisplayName = ClientDisplayName("client display name")
         val respJson: JsValue = Json.parse("""{"mandateId": "AS12345678"}""")
 
-        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentEmail](ArgumentMatchers.eq(service.agentEmailFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(Some(cachedEmail)))
-        when(mockDataCacheService.fetchAndGetFormData[ClientDisplayName](ArgumentMatchers.eq(service.clientDisplayNameFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[ClientDisplayName](ArgumentMatchers.eq(service.clientDisplayNameFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(Some(displayName)))
         when(mockAgentClientMandateConnector.createMandate(any(), any())
-        (any(), any())) thenReturn Future.successful(HttpResponse(CREATED, respJson, Map.empty[String, Seq[String]]))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
-        when(mockDataCacheService.cacheFormData[ClientMandateDisplayDetails](ArgumentMatchers.eq(service.agentRefCacheId), any())(any(), any(), any()))
+        (using any(), any())) thenReturn Future.successful(HttpResponse(CREATED, respJson, Map.empty[String, Seq[String]]))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.cacheFormData[ClientMandateDisplayDetails](ArgumentMatchers.eq(service.agentRefCacheId), any())(using any(), any(), any()))
           .thenReturn(Future.successful(ClientMandateDisplayDetails("test name", "AS12345678", agentLastUsedEmail)))
 
         val response: Future[String] = service.createMandate(serviceName, testAgentAuthRetrievals)
@@ -301,10 +301,10 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         when(mockAgentClientMandateConnector.approveMandate(any(), any())(any(), any()))
           .thenReturn(Future.successful(HttpResponse(OK, responseJson, Map.empty[String, Seq[String]])))
 
-        when(mockDataCacheService.cacheFormData[Mandate](ArgumentMatchers.eq(service.clientApprovedMandateId), any())(any(), any(), any()))
+        when(mockDataCacheService.cacheFormData[Mandate](ArgumentMatchers.eq(service.clientApprovedMandateId), any())(using any(), any(), any()))
           .thenReturn(Future.successful(mandateNew))
 
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[Mandate]] = service.approveMandate(mandateNew, testClientAuthRetrievals)
         await(response) must be(Some(mandateNew))
       }
@@ -484,10 +484,10 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         val updatedDetails: Some[UpdateRegistrationDetailsRequest] = Some(UpdateRegistrationDetailsRequest(ackRef, isAnIndividual = false, None,
           Some(Organisation("Org name")), RegisteredAddressDetails("address1", "address2", None, None, None, "FR"),
           EtmpContactDetails(None, None, None, None), isAnAgent = true, isAGroup = true, None))
-        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(cachedData))
         when(mockBusinessCustomerConnector.updateRegistrationDetails(any(), any(), any())(any(), any())) thenReturn Future.successful(HttpResponse(OK, ""))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[UpdateRegistrationDetailsRequest]] =
           service.updateRegisteredDetails(agentAuthRetrievals = testAgentAuthRetrievals,  editAgentDetails = Some(editAgentAddress))
 
@@ -500,10 +500,10 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         val updatedDetails: Some[UpdateRegistrationDetailsRequest] = Some(UpdateRegistrationDetailsRequest(ackRef, isAnIndividual = false, None,
           Some(Organisation("Org Name")), RegisteredAddressDetails("address1", "address2", None, None, None, "FR"),
           EtmpContactDetails(None, None, None, None), isAnAgent = true, isAGroup = true, Some(Identification("idnumber", "FR", "issuingInstitution"))))
-        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(cachedData))
         when(mockBusinessCustomerConnector.updateRegistrationDetails(any(), any(), any())(any(), any())) thenReturn Future.successful(HttpResponse(OK, ""))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[UpdateRegistrationDetailsRequest]] =
           service.updateRegisteredDetails(agentAuthRetrievals = testAgentAuthRetrievals, editNonUKIdDetails = Some(nonUkiOcrChanges))
         await(response) must be(updatedDetails)
@@ -516,20 +516,20 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         val updatedDetails: Some[UpdateRegistrationDetailsRequest] = Some(UpdateRegistrationDetailsRequest(ackRef, isAnIndividual = false, None,
           Some(Organisation("Org Name")), RegisteredAddressDetails("address1", "address2", None, None, None, "FR"),
           EtmpContactDetails(None, None, None, None), isAnAgent = true, isAGroup = true, None))
-        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(cachedData))
         when(mockBusinessCustomerConnector.updateRegistrationDetails(any(), any(), any())(any(), any())) thenReturn Future.successful(HttpResponse(OK, ""))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[UpdateRegistrationDetailsRequest]] = service.updateRegisteredDetails(agentAuthRetrievals = testAgentAuthRetrievals)
         await(response) must be(updatedDetails)
       }
 
       "no data found in cache" in new Setup {
         val nonUkiOcrChanges: Identification = Identification("idnumber", "FR", "issuingInstitution")
-        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(None))
         when(mockBusinessCustomerConnector.updateRegistrationDetails(any(), any(), any())(any(), any())) thenReturn Future.successful(HttpResponse(OK, ""))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[UpdateRegistrationDetailsRequest]] =
           service.updateRegisteredDetails(agentAuthRetrievals = testAgentAuthRetrievals, editNonUKIdDetails = Some(nonUkiOcrChanges))
         await(response) must be(None)
@@ -539,11 +539,11 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
         val editAgentAddress: EditAgentAddressDetails =
           EditAgentAddressDetails("Org name", RegisteredAddressDetails("address1", "address2", countryCode = "FR"))
         val cachedData: Some[AgentDetails] = Some(AgentBuilder.buildAgentDetails)
-        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(cachedData))
         when(mockBusinessCustomerConnector.updateRegistrationDetails(any(), any(), any())(any(), any()))
           .thenReturn (Future.successful(HttpResponse(INTERNAL_SERVER_ERROR, "")))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[UpdateRegistrationDetailsRequest]] =
           service.updateRegisteredDetails(agentAuthRetrievals = testAgentAuthRetrievals, editAgentDetails = Some(editAgentAddress))
         await(response) must be(None)
@@ -551,11 +551,11 @@ class AgentClientMandateServiceSpec extends PlaySpec with MockitoSugar with Befo
 
       "ETMP update for ocr details failed" in new Setup {
         val nonUkiOcrChanges: Identification = Identification("idnumber", "FR", "issuingInstitution")
-        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(any(), any(), any()))
+        when(mockDataCacheService.fetchAndGetFormData[AgentDetails](ArgumentMatchers.eq(service.agentDetailsFormId))(using any(), any(), any()))
           .thenReturn (Future.successful(None))
         when(mockBusinessCustomerConnector.updateRegistrationDetails(any(), any(), any())(any(), any()))
           .thenReturn (Future.successful(HttpResponse(INTERNAL_SERVER_ERROR, "")))
-        when(mockDataCacheService.clearCache()(any(), any())).thenReturn(Future.successful(()))
+        when(mockDataCacheService.clearCache()(using any(), any())).thenReturn(Future.successful(()))
         val response: Future[Option[UpdateRegistrationDetailsRequest]] = service.updateRegisteredDetails(agentAuthRetrievals = testAgentAuthRetrievals,
           editNonUKIdDetails = Some(nonUkiOcrChanges), editAgentDetails = None)
         await(response) must be(None)

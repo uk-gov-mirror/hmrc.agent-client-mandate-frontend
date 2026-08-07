@@ -180,10 +180,8 @@ class AgentMissingEmailControllerSpec
       mockAgentClientMandateService,
       stubbedMessagesControllerComponents,
       mockAuthConnector,
-      implicitly,
-      mockAppConfig,
       injectedViewInstanceAgentMissingEmail
-    )
+    )(using global, mockAppConfig)
 
     def viewEmailUnAuthenticatedAgent()(test: Future[Result] => Any): Unit = {
 

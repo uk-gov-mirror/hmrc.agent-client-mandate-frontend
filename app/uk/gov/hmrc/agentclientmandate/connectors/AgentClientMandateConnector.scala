@@ -19,11 +19,12 @@ package uk.gov.hmrc.agentclientmandate.connectors
 import javax.inject.{Inject, Singleton}
 import play.api.Logging
 import play.api.libs.json.Json
+import play.api.libs.ws.writeableOf_JsValue
 import uk.gov.hmrc.agentclientmandate.models._
 import uk.gov.hmrc.http._
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 import uk.gov.hmrc.http.client.HttpClientV2
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
@@ -40,7 +41,7 @@ class AgentClientMandateConnector @Inject()(val servicesConfig: ServicesConfig,
   val deleteMandate = "delete"
 
   def createMandate(mandateDto: CreateMandateDto, agentAuthRetrievals: AgentAuthRetrievals)
-                   (implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] = {
+                   (using hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] = {
     val agentLink = agentAuthRetrievals.mandateConnectorUri
     val postUrl = s"$serviceUrl$agentLink/$mandateUri"
     val jsonData = Json.toJson(mandateDto)

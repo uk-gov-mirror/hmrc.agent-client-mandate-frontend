@@ -58,10 +58,8 @@ class ChangeAgentControllerSpec
       mockDataCacheService,
       stubbedMessagesControllerComponents,
       mockAuthConnector,
-      implicitly,
-      mockAppConfig,
       injectedViewInstanceChangeAgent
-    )
+    )(using global, mockAppConfig)
 
     def viewUnAuthenticatedClient(test: Future[Result] => Any): Unit = {
 

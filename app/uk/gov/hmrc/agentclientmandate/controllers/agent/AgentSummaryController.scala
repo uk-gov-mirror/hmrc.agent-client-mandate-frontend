@@ -40,11 +40,9 @@ class AgentSummaryController @Inject()(
                                         delegationConnector: DelegationConnector,
                                         mcc: MessagesControllerComponents,
                                         val authConnector: AuthConnector,
-                                        implicit val ec: ExecutionContext,
-                                        implicit val appConfig: AppConfig,
                                         templateClients: views.html.agent.agentSummary.clients,
                                         templateNoClientsNoPending: views.html.agent.agentSummary.noClientsNoPending
-                                      ) extends FrontendController(mcc) with AuthorisedWrappers with I18nSupport {
+                                      )(using val ec: ExecutionContext, val appConfig: AppConfig) extends FrontendController(mcc) with AuthorisedWrappers with I18nSupport {
 
   val screenReaderTextId = "screenReaderTextId"
 

@@ -39,10 +39,8 @@ class ClientDisplayNameController @Inject()(
                                              dataCacheService: DataCacheService,
                                              mcc: MessagesControllerComponents,
                                              val authConnector: AuthConnector,
-                                             implicit val ec: ExecutionContext,
-                                             implicit val appConfig: AppConfig,
                                              templateClientDisplayName:views.html.agent.clientDisplayName
-                                           ) extends FrontendController(mcc) with AuthorisedWrappers with MandateConstants {
+                                           )(using val ec: ExecutionContext, val appConfig: AppConfig) extends FrontendController(mcc) with AuthorisedWrappers with MandateConstants {
 
   def view(service: String, redirectUrl: Option[RedirectUrl]): Action[AnyContent] = Action.async {
     implicit request =>

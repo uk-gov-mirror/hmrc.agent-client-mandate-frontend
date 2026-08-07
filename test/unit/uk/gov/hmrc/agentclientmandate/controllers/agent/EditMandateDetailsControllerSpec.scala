@@ -244,11 +244,9 @@ class EditMandateDetailsControllerSpec extends PlaySpec with MockitoSugar with B
     val controller = new EditMandateDetailsController(
       stubbedMessagesControllerComponents,
       mockAcmService,
-      implicitly,
-      mockAppConfig,
       mockAuthConnector,
       injectedViewInstanceEditClient
-    )
+    )(using global, mockAppConfig)
 
     def viewWithAuthorisedAgent(mandate: Option[Mandate] = None)(test: Future[Result] => Any): Unit = {
       val userId = s"user-${UUID.randomUUID}"

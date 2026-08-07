@@ -48,7 +48,7 @@ class RejectClientControllerSpec extends PlaySpec with MockitoSugar with BeforeA
   val service: String = "ATED"
   val mandateId: String = "1"
   val agentName: String = "Acme"
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
   val injectedViewInstanceRejectClient: rejectClient = app.injector.instanceOf[views.html.agent.rejectClient]
   val injectedViewInstanceRejectClientConfirmation: rejectClientConfirmation = app.injector.instanceOf[views.html.agent.rejectClientConfirmation]
 
@@ -62,12 +62,10 @@ class RejectClientControllerSpec extends PlaySpec with MockitoSugar with BeforeA
     val controller = new RejectClientController(
       stubbedMessagesControllerComponents,
       mockAgentClientMandateService,
-      implicitly,
-      mockAppConfig,
       mockAuthConnector,
       injectedViewInstanceRejectClient,
       injectedViewInstanceRejectClientConfirmation
-    )
+    )(using global, mockAppConfig)
 
     def viewWithAuthorisedAgent(test: Future[Result] => Any): Unit = {
       val userId = s"user-${UUID.randomUUID}"

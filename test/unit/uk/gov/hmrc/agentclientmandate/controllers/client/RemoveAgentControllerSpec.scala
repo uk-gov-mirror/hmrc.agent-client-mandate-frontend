@@ -61,11 +61,9 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
       mockDelegationConnector,
       stubbedMessagesControllerComponents,
       mockAuthConnector,
-      implicitly,
-      mockAppConfig,
       injectedViewInstanceRemoveAgent,
       injectedViewInstanceRemoveAgentConfirmation
-    )
+    )(using global, mockAppConfig)
   }
 
   override def beforeEach(): Unit = {
@@ -74,7 +72,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
     reset(mockDataCacheService)
   }
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   val mandate: Mandate = Mandate(id = "1", createdBy = User("credId", "agentName", Some("agentCode")), None, None,
     agentParty = Party("JARN123456", "Agent Ltd", PartyType.Organisation, ContactDetails("agent@agent.com", None)),
@@ -121,7 +119,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
     val userId = s"user-${UUID.randomUUID}"
 
     AuthenticatedWrapperBuilder.mockAuthorisedClient(mockAuthConnector)
-    val result = controller.returnToService().apply(SessionBuilder.buildRequestWithSession(userId))
+    val result = controller.returnToService.apply(SessionBuilder.buildRequestWithSession(userId))
     test(result)
   }
 
@@ -159,7 +157,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
         when(mockAgentClientMandateService.fetchClientMandate(ArgumentMatchers.any(),
           ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful(Some(mandate))
         when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())
-          (ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+          (using ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful("AS12345678"))
         val request: FakeRequest[AnyContentAsJson] = FakeRequest(GET, "/client/remove-agent/1?returnUrl=/app/return").withJsonBody(Json.toJson("""{}"""))
         viewAuthorisedClient(controller)(request, "/app/return") { result =>
@@ -177,7 +175,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
         when(mockAgentClientMandateService.fetchClientMandate(ArgumentMatchers.any(),
           ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful(None)
         when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())
-          (ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+          (using ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful("AS12345678"))
         val userId = s"user-${UUID.randomUUID}"
         AuthenticatedWrapperBuilder.mockAuthorisedClient(mockAuthConnector)
@@ -194,7 +192,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
         when(mockAgentClientMandateService.fetchClientMandateAgentName(ArgumentMatchers.any(),
           ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful("Agent Limited"))
-        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(using ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful(Some("/api/anywhere")))
 
         val fakeRequest: FakeRequest[AnyContentAsFormUrlEncoded] = FakeRequest().withFormUrlEncodedBody("yesNo" -> "")
@@ -239,7 +237,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
         when(mockAgentClientMandateService.fetchClientMandateAgentName(ArgumentMatchers.any(),
           ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful("Agent Limited"))
-        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(using ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful(Some("/api/anywhere")))
         val fakeRequest: FakeRequest[AnyContentAsFormUrlEncoded] = FakeRequest().withMethod("POST").withFormUrlEncodedBody("yesNo" -> "false")
         submitWithAuthorisedClient(controller)(fakeRequest) { result =>
@@ -253,7 +251,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
         when(mockAgentClientMandateService.fetchClientMandateAgentName(ArgumentMatchers.any(),
           ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any()))
           .thenReturn(Future.successful("Agent Limited"))
-        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(
+        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(using 
           ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(None))
         val userId = s"user-${UUID.randomUUID}"
 
@@ -268,7 +266,7 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
     "returnToService" when {
       "redirects to cached service" in new Setup {
         when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())
-          (ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn {
+          (using ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn {
           Future.successful(Some("/api/anywhere"))
         }
         returnToServiceWithAuthorisedClient(controller) { result =>
@@ -278,11 +276,11 @@ class RemoveAgentControllerSpec extends PlaySpec with MockitoSugar with BeforeAn
       }
 
       "fails when cache fails" in new Setup {
-        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(
+        when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(using 
           ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(None))
         val userId = s"user-${UUID.randomUUID}"
         AuthenticatedWrapperBuilder.mockAuthorisedClient(mockAuthConnector)
-        val thrown: RuntimeException = the[RuntimeException] thrownBy await(controller.returnToService()
+        val thrown: RuntimeException = the[RuntimeException] thrownBy await(controller.returnToService
           .apply(SessionBuilder.buildRequestWithSession(userId)))
 
         thrown.getMessage must be("Cache Retrieval Failed")

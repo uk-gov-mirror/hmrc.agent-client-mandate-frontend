@@ -37,10 +37,9 @@ import scala.concurrent.{ExecutionContext, Future}
 class CollectEmailController @Inject()(val dataCacheService: DataCacheService,
                                        val mcc: MessagesControllerComponents,
                                        val authConnector: AuthConnector,
-                                       implicit val ec: ExecutionContext,
-                                       implicit val appConfig: AppConfig,
                                        templateCollectEmail: views.html.client.collectEmail
-                                      ) extends FrontendController(mcc) with AuthorisedWrappers with MandateConstants with I18nSupport {
+                                      )(using val ec: ExecutionContext, val appConfig: AppConfig)
+  extends FrontendController(mcc) with AuthorisedWrappers with MandateConstants with I18nSupport {
 
   def view(service: String, redirectUrl: Option[RedirectUrl]): Action[AnyContent] = Action.async {
     implicit request =>

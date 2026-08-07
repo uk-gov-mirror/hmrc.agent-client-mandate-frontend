@@ -32,14 +32,14 @@ class DataCacheServiceSpec
     with MockitoSugar
     with ScalaFutures {
 
-  implicit val headerCarrier: HeaderCarrier = HeaderCarrier()
-  implicit val executionContext: ExecutionContext =
+  given headerCarrier: HeaderCarrier = HeaderCarrier()
+  given executionContext: ExecutionContext =
     ExecutionContext.Implicits.global
 
   case class FakeData(field: String)
 
   object FakeData {
-    implicit val formats: Format[FakeData] = Json.format[FakeData]
+    given formats: Format[FakeData] = Json.format[FakeData]
   }
 
   val mockSessionCacheRepository: SessionCacheRepository =

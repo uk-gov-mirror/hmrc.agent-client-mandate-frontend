@@ -42,7 +42,7 @@ import scala.concurrent.Future
 
 class SelectServiceControllerSpec extends PlaySpec with MockitoSugar with BeforeAndAfterEach with MockControllerSetup with GuiceOneServerPerSuite with TestApplicationBuilder {
 
-  implicit val mockConfiguration: ServicesConfig = mock[ServicesConfig]
+  given mockConfiguration: ServicesConfig = mock[ServicesConfig]
 
   "SelectServiceController" must {
 
@@ -151,16 +151,14 @@ class SelectServiceControllerSpec extends PlaySpec with MockitoSugar with Before
     val controller = new SelectServiceController(
       stubbedMessagesControllerComponents,
       mockAgentClientMandateService,
-      implicitly,
-      mockAppConfig,
       mockAuthConnector,
       injectedViewInstanceSelectServices
-    )
+    )(using global, mockAppConfig)
 
     def viewWithUnAuthenticatedAgent(test: Future[Result] => Any): Unit = {
 
       AuthenticatedWrapperBuilder.mockUnAuthenticated(mockAuthConnector)
-      val result = controller.view().apply(SessionBuilder.buildRequestWithSessionNoUser)
+      val result = controller.view.apply(SessionBuilder.buildRequestWithSessionNoUser)
       test(result)
     }
 
@@ -168,7 +166,7 @@ class SelectServiceControllerSpec extends PlaySpec with MockitoSugar with Before
       val userId = s"user-${UUID.randomUUID}"
 
       AuthenticatedWrapperBuilder.mockUnAuthenticated(mockAuthConnector)
-      val result = controller.view().apply(SessionBuilder.buildRequestWithSession(userId))
+      val result = controller.view.apply(SessionBuilder.buildRequestWithSession(userId))
       test(result)
     }
 
@@ -176,7 +174,7 @@ class SelectServiceControllerSpec extends PlaySpec with MockitoSugar with Before
       val userId = s"user-${UUID.randomUUID}"
 
       AuthenticatedWrapperBuilder.mockAuthorisedAgent(mockAuthConnector)
-      val result = controller.view().apply(SessionBuilder.buildRequestWithSession(userId))
+      val result = controller.view.apply(SessionBuilder.buildRequestWithSession(userId))
       test(result)
     }
 
@@ -184,7 +182,7 @@ class SelectServiceControllerSpec extends PlaySpec with MockitoSugar with Before
       val userId = s"user-${UUID.randomUUID}"
 
       AuthenticatedWrapperBuilder.mockAuthorisedAgent(mockAuthConnector)
-      val result = controller.submit().apply(SessionBuilder.updateRequestFormWithSession(request, userId))
+      val result = controller.submit.apply(SessionBuilder.updateRequestFormWithSession(request, userId))
       test(result)
     }
   }

@@ -58,11 +58,9 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
       mockDelegationConnector,
       stubbedMessagesControllerComponents,
       mockAuthConnector,
-      implicitly,
-      mockAppConfig,
       injectedViewInstanceClients,
       injectedViewInstanceNoClientsNoPending
-    )
+    )(using global, mockAppConfig)
   }
 
   override def beforeEach(): Unit = {
@@ -128,10 +126,10 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
     }
     when(mockAgentClientMandateService.fetchAgentDetails(ArgumentMatchers.any())(ArgumentMatchers.any(),
       ArgumentMatchers.any())) thenReturn Future.successful(agentDetails)
-    when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(
+    when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(using
       ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful(Some("text"))
 
-    when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())(ArgumentMatchers.any(),
+    when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())(using ArgumentMatchers.any(),
       ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful("text")
 
     when(mockAgentClientMandateService.fetchClientsCancelled(ArgumentMatchers.any(),
@@ -164,7 +162,7 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
     when(mockAgentClientMandateService.fetchAgentDetails(ArgumentMatchers.any())(ArgumentMatchers.any(),
       ArgumentMatchers.any())) thenReturn Future.successful(agentDetails)
 
-    when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())(ArgumentMatchers.any(),
+    when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())(using ArgumentMatchers.any(),
       ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful("text")
 
     val result = controller.activate(service, "mandateId").apply(SessionBuilder.buildRequestWithSession(userId))
@@ -184,9 +182,9 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
     }
     when(mockAgentClientMandateService.fetchAgentDetails(ArgumentMatchers.any())(ArgumentMatchers.any(),
       ArgumentMatchers.any())) thenReturn Future.successful(agentDetails)
-    when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(
+    when(mockDataCacheService.fetchAndGetFormData[String](ArgumentMatchers.any())(using
       ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful(Some("text"))
-    when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())(
+    when(mockDataCacheService.cacheFormData[String](ArgumentMatchers.any(), ArgumentMatchers.any())(using
       ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful("text")
     when(mockAgentClientMandateService.fetchClientsCancelled(ArgumentMatchers.any(), ArgumentMatchers.any())(
       ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn Future.successful(None)
@@ -304,7 +302,7 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
         AuthenticatedWrapperBuilder.mockAuthorisedAgent(mockAuthConnector)
 
         when(mockDelegationConnector.startDelegation(ArgumentMatchers.any(),
-          ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(true)
+          ArgumentMatchers.any())(using ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(true)
         )
         val result: Future[Result] = controller.doDelegation(service, "1").apply(SessionBuilder.buildRequestWithSession(userId))
         status(result) must be(SEE_OTHER)
@@ -324,7 +322,7 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
         AuthenticatedWrapperBuilder.mockAuthorisedAgent(mockAuthConnector)
 
         when(mockDelegationConnector.startDelegation(ArgumentMatchers.any(),
-          ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(true)
+          ArgumentMatchers.any())(using ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(true)
         )
         val result: Future[Result] = controller.doDelegation(service, "1").apply(SessionBuilder.buildRequestWithSession(userId))
         status(result) must be(SEE_OTHER)
@@ -345,7 +343,7 @@ class AgentSummaryControllerSpec extends PlaySpec with MockitoSugar with BeforeA
         AuthenticatedWrapperBuilder.mockAuthorisedAgent(mockAuthConnector)
 
         when(mockDelegationConnector.startDelegation(ArgumentMatchers.any(),
-          ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(true)
+          ArgumentMatchers.any())(using ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(Future.successful(true)
         )
 
         val thrown: RuntimeException = the[RuntimeException] thrownBy

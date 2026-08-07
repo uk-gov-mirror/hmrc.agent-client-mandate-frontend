@@ -47,10 +47,8 @@ class ClientBannerPartialInternalControllerSpec extends PlaySpec with MockitoSug
     val controller = new ClientBannerPartialInternalController(
       stubbedMessagesControllerComponents,
       mockAuthConnector,
-      mockMandateService,
-      implicitly,
-      mockAppConfig
-    )
+      mockMandateService
+    )(using global, mockAppConfig)
 
     def viewWithUnAuthenticatedClient(test: Future[Result] => Any): Unit = {
 
@@ -75,7 +73,7 @@ class ClientBannerPartialInternalControllerSpec extends PlaySpec with MockitoSug
   }
 
   val service = "ATED"
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
   val approvedMandate: Mandate = Mandate(id = "1", createdBy = User("credId", "agentName", Some("agentCode")), None, None,
     agentParty = Party("JARN123456", "Agent Ltd", PartyType.Organisation, ContactDetails("agent@agent.com", None)),
     clientParty = Some(Party("JARN123456", "ACME Limited", PartyType.Organisation, ContactDetails("client@client.com", None))),

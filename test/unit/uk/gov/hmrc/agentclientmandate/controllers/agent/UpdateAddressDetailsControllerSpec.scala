@@ -59,11 +59,9 @@ class UpdateAddressDetailsControllerSpec extends PlaySpec with MockitoSugar with
       stubbedMessagesControllerComponents,
       mockAgentClientMandateService,
       mockDataCacheService,
-      implicitly,
-      mockAppConfig,
       mockAuthConnector,
       injectedViewInstanceUpdateAddressDetails
-    )
+    )(using global, mockAppConfig)
 
     def getWithUnAuthorisedUser(service: String)(test: Future[Result] => Any): Any = {
       val userId = s"user-${UUID.randomUUID}"
@@ -78,7 +76,7 @@ class UpdateAddressDetailsControllerSpec extends PlaySpec with MockitoSugar with
 
       AuthenticatedWrapperBuilder.mockAuthorisedAgent(mockAuthConnector)
       when(mockDataCacheService.fetchAndGetFormData[AgentDetails]
-        (ArgumentMatchers.eq(controller.agentDetailsFormId))(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+        (ArgumentMatchers.eq(controller.agentDetailsFormId))(using ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
         .thenReturn (Future.successful(cachedData))
       when(mockAgentClientMandateService.fetchAgentDetails(ArgumentMatchers.any())(ArgumentMatchers.any(), ArgumentMatchers.any()))
         .thenReturn (Future.successful(agentDetails))
